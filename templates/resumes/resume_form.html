@@ -1,0 +1,113 @@
+{% extends 'resumes/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Create Your Resume - Resume Builder{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h2 class="card-title text-center mb-4">Create Your Resume</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6">
+                    {{ form.name|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.profession|as_crispy_field }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    {{ form.email|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.phone|as_crispy_field }}
+                </div>
+            </div>
+            {{ form.address|as_crispy_field }}
+            {{ form.summary|as_crispy_field }}
+            {{ form.skills|as_crispy_field }}
+
+            <hr class="my-4">
+
+            <h4>Work Experience</h4>
+            <div id="experience-forms">
+                {{ exp_formset.management_form }}
+                {% for form in exp_formset %}
+                    <div class="formset-form mb-3 p-3 border rounded">
+                        {{ form|crispy }}
+                        <button type="button" class="btn btn-danger btn-sm remove-form">Remove</button>
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="button" id="add-experience" class="btn btn-secondary btn-sm">Add Experience</button>
+
+            <hr class="my-4">
+
+            <h4>Education</h4>
+            <div id="education-forms">
+                {{ edu_formset.management_form }}
+                {% for form in edu_formset %}
+                    <div class="formset-form mb-3 p-3 border rounded">
+                        {{ form|crispy }}
+                        <button type="button" class="btn btn-danger btn-sm remove-form">Remove</button>
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="button" id="add-education" class="btn btn-secondary btn-sm">Add Education</button>
+
+            <div class="d-grid mt-4">
+                <button type="submit" class="btn btn-primary-custom">Generate Resume</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function addForm(btnId, containerId, formsetPrefix) {
+        const addBtn = document.getElementById(btnId);
+        const container = document.getElementById(containerId);
+        const totalFormsInput = document.getElementById(`id_${formsetPrefix}-TOTAL_FORMS`);
+        const emptyFormTemplate = document.getElementById(`${formsetPrefix}-empty-form`);
+
+        addBtn.addEventListener('click', function() {
+            const formIndex = parseInt(totalFormsInput.value);
+            const newFormHtml = emptyFormTemplate.innerHTML.replace(/__prefix__/g, formIndex);
+            const newForm = document.createElement('div');
+            newForm.innerHTML = newFormHtml;
+            container.appendChild(newForm);
+            totalFormsInput.value = formIndex + 1;
+
+            newForm.querySelector('.remove-form').addEventListener('click', function() {
+                newForm.remove();
+            });
+        });
+    }
+
+    addForm('add-experience', 'experience-forms', 'exp');
+    addForm('add-education', 'education-forms', 'edu');
+
+    document.querySelectorAll('.remove-form').forEach(button => {
+        button.addEventListener('click', function() {
+            button.closest('.formset-form').remove();
+        });
+    });
+});
+</script>
+
+<template id="exp-empty-form">
+    <div class="formset-form mb-3 p-3 border rounded">
+        {{ exp_formset.empty_form|crispy }}
+        <button type="button" class="btn btn-danger btn-sm remove-form">Remove</button>
+    </div>
+</template>
+
+<template id="edu-empty-form">
+    <div class="formset-form mb-3 p-3 border rounded">
+        {{ edu_formset.empty_form|crispy }}
+        <button type="button" class="btn btn-danger btn-sm remove-form">Remove</button>
+    </div>
+</template>
+{% endblock %}
